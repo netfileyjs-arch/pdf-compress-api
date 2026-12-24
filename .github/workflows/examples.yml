@@ -1,0 +1,17 @@
+name: examples
+on: [push, workflow_dispatch]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Python and Node.js files parse
+        run: |
+          python3 -m py_compile python/*.py
+          for f in node/*.mjs; do node --check "$f"; done
+      - name: n8n imports the workflow
+        run: |
+          chmod -R a+rX n8n
+          docker run --rm -v "$PWD/n8n:/w:ro" n8nio/n8n import:workflow --separate --input=/w
